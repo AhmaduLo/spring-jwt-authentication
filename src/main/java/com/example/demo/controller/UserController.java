@@ -100,16 +100,4 @@ public class UserController {
         }
     }
 
-
-    @GetMapping("/test-jwt")
-    public String testJwt() {
-        String token = jwtService.generateToken("test@test.com", Role.valueOf("USER"));
-        boolean valid = jwtService.isTokenValid(token);
-        String email = jwtService.extractEmail(token);
-
-        return "Token: " + token + "\nValid: " + valid + "\nEmail: " + email;
-    }
-
-
-
 }
