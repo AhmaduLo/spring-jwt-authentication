@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.entity.Role;
 import com.example.demo.entity.User;
+import com.example.demo.exception.CustomExceptions;
 import com.example.demo.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,7 @@ public class UserService {
     }
     public User CreateUser(User user) {
         if (userRepository.findByEmail(user.getEmail()).isPresent()) {
-            throw new RuntimeException("Email already exists");
+            throw new CustomExceptions.EmailAlreadyExistsException(user.getEmail());
         }
         if (user.getRole() == null) {
             user.setRole(Role.USER);  // ✅ Par défaut si pas spécifié
@@ -40,10 +41,10 @@ public class UserService {
     public Optional<User> LoginUser(String email, String password) {
         Optional<User> user = userRepository.findByEmail(email);
         if(user.isEmpty()){
-            throw new RuntimeException("User not found");
+            throw new CustomExceptions.LoginUserNotFoundException();
         }
         if(!passwordEncoder.matches(password,user.get().getPassword())){
-            throw new RuntimeException("Wrong password");
+            throw new CustomExceptions.LoginUserNotFoundException();
         }
         return user;
     }
@@ -58,9 +59,11 @@ public class UserService {
     }
 
     public void deleteUser(Long id){
-         userRepository.findById(id).
-                 orElseThrow(() -> new RuntimeException("User not found"));
-         userRepository.deleteById(id);
+        if(userRepository.findById(id).isPresent()){
+            userRepository.deleteById(id);
+        }else {
+            throw new CustomExceptions.ResourceNotFoundException(id);
+        }
 
     }
 

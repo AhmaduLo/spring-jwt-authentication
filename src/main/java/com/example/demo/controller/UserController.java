@@ -32,18 +32,12 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<?> createUser(@RequestBody  @Valid User user){
-        try{
-            User createUser = userService.CreateUser(user); // Appelle le service
-            return new ResponseEntity<>(createUser, HttpStatus.CREATED); // 201 + user
-            } catch ( RuntimeException e){
-            ErrorResponse error = new ErrorResponse("Email existe deja", 400);
-            return new ResponseEntity<>(error,HttpStatus.BAD_REQUEST); // 400 si erreur
-        }
+        User createUser = userService.CreateUser(user);  // ✅ Juste ça !
+        return new ResponseEntity<>(createUser, HttpStatus.CREATED);
     }
 
     @PostMapping("/login")
    public ResponseEntity<?> login(@RequestBody @Valid LoginRequest loginRequest){
-        try{
 
        Optional<User> authenticatedUser = userService.LoginUser(loginRequest.getEmail(), loginRequest.getPassword());
        String token = jwtService.generateToken(authenticatedUser.get().getEmail(), authenticatedUser.get().getRole());
@@ -51,11 +45,6 @@ public class UserController {
        LoginResponse loginResponse = new LoginResponse(token,authenticatedUser.get().getEmail());
 
        return new ResponseEntity<>(loginResponse, HttpStatus.OK);
-
-        } catch ( RuntimeException e){
-            ErrorResponse error = new ErrorResponse("Email ou mot de pass incoreect", 401);
-            return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
-        }
 
     }
 
@@ -91,13 +80,9 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteUserById(@PathVariable Long id){
-        try{
            userService.deleteUser(id);
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        }catch (RuntimeException e){
-            ErrorResponse error = new ErrorResponse("id existe pas", 400);
-            return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
-        }
+
     }
 
 }
